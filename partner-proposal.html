@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WDSG — Partner Proposal</title>
+<meta name="description" content="Interactive partner proposal for Weisz Dotson Strategy Group. Adjust hours, rates, and mix to see your take-home.">
+<style>
+  :root {
+    --ink: #1A2332;
+    --slate: #2C3E50;
+    --brass: #C9A961;
+    --brass-dark: #A88940;
+    --brass-glow: rgba(201, 169, 97, 0.15);
+    --cream: #F5F3EE;
+    --offwhite: #FFFFFF;
+    --muted: #8A93A0;
+    --shadow-bg: #232E40;
+    --border: #D8D4CA;
+    --success: #5EAD73;
+    --warn: #D99B4C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream); color: var(--ink); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.2; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .section { padding: 5rem 0; }
+  .section.dark { background: var(--ink); color: var(--cream); }
+  .eyebrow {
+    font-size: 0.75rem; letter-spacing: 0.3em; color: var(--brass);
+    text-transform: uppercase; font-weight: 600; margin-bottom: 1rem;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(26, 35, 50, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+  }
+  nav .inner {
+    max-width: 1100px; margin: 0 auto; padding: 0.9rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav .mark { font-family: Georgia; font-size: 1.2rem; font-weight: 700; color: var(--cream); letter-spacing: 0.12em; }
+  nav .mark span { color: var(--brass); }
+  nav .tagline { font-size: 0.7rem; letter-spacing: 0.25em; color: var(--brass); text-transform: uppercase; }
+  @media (max-width: 700px) { nav .tagline { display: none; } }
+
+  /* HERO */
+  .hero {
+    padding: 8rem 0 5rem; background: var(--ink); color: var(--cream);
+    border-left: 6px solid var(--brass); position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top right, var(--brass-glow), transparent 60%);
+  }
+  .hero .container { position: relative; }
+  .hero .label { font-size: 0.75rem; letter-spacing: 0.35em; color: var(--brass); text-transform: uppercase; font-weight: 600; margin-bottom: 1.5rem; }
+  .hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1;
+    color: var(--cream); margin-bottom: 1.5rem;
+  }
+  .hero .lede {
+    font-family: Georgia, serif; font-style: italic; font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    line-height: 1.4; color: var(--cream); max-width: 850px; opacity: 0.92;
+  }
+  .meta {
+    display: flex; gap: 3rem; margin-top: 3rem; flex-wrap: wrap;
+    padding-top: 2rem; border-top: 1px solid rgba(201, 169, 97, 0.3);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 0.3rem; }
+  .meta-item .label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--brass); text-transform: uppercase; }
+  .meta-item .value { font-size: 1rem; color: var(--cream); }
+
+  /* WHY NOW */
+  .why-now h2 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+  .why-now .sub { font-style: italic; color: var(--slate); font-size: 1.15rem; margin-bottom: 3rem; }
+  .conditions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  @media (max-width: 900px) { .conditions { grid-template-columns: 1fr; } }
+  .condition {
+    background: var(--offwhite); border: 1px solid var(--border); padding: 2rem;
+    position: relative; cursor: pointer; transition: all 0.25s;
+  }
+  .condition::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--brass);
+  }
+  .condition:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(26, 35, 50, 0.12); }
+  .condition .num {
+    font-family: Georgia; font-size: 2.5rem; color: var(--brass); font-weight: 700;
+    line-height: 1; margin-bottom: 0.8rem;
+  }
+  .condition h3 { font-size: 1.15rem; color: var(--ink); margin-bottom: 0.8rem; font-family: inherit; font-weight: 700; }
+  .condition .window {
+    display: inline-block; background: var(--brass-glow); color: var(--brass-dark);
+    padding: 0.25rem 0.6rem; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; margin-bottom: 1rem; border-radius: 2px;
+  }
+  .condition p { color: var(--slate); font-size: 0.93rem; }
+  .condition.active { background: var(--ink); color: var(--cream); }
+  .condition.active::before { height: 5px; }
+  .condition.active h3 { color: var(--cream); }
+  .condition.active p { color: var(--cream); opacity: 0.85; }
+  .condition.active .num { color: var(--brass); }
+
+  /* CALCULATOR */
+  .calculator { background: var(--ink); color: var(--cream); }
+  .calculator h2 { color: var(--cream); font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+  .calculator .sub { font-style: italic; color: var(--brass); font-size: 1.15rem; margin-bottom: 2.5rem; }
+  .calc-wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; }
+  @media (max-width: 900px) { .calc-wrap { grid-template-columns: 1fr; } }
+  .controls {
+    background: var(--shadow-bg); padding: 2rem; border-left: 3px solid var(--brass);
+  }
+  .controls h3 { color: var(--brass); font-size: 0.85rem; letter-spacing: 0.25em; font-family: inherit; font-weight: 700; margin-bottom: 1.5rem; text-transform: uppercase; }
+  .control { margin-bottom: 1.75rem; }
+  .control-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .control-label { font-size: 0.9rem; color: var(--cream); font-weight: 500; }
+  .control-value {
+    font-family: Georgia; font-weight: 700; color: var(--brass);
+    font-size: 1.15rem; min-width: 80px; text-align: right;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    background: #3A4759; outline: none; border-radius: 3px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+    background: var(--brass); border-radius: 50%; cursor: pointer;
+    border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--brass);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px; background: var(--brass); border-radius: 50%;
+    cursor: pointer; border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--brass);
+  }
+  .preset-row { display: flex; gap: 0.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .preset-btn {
+    background: transparent; color: var(--brass); border: 1px solid var(--brass);
+    padding: 0.5rem 1rem; font-size: 0.75rem; letter-spacing: 0.15em;
+    font-weight: 700; cursor: pointer; text-transform: uppercase;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .preset-btn:hover { background: var(--brass); color: var(--ink); }
+  .preset-btn.active { background: var(--brass); color: var(--ink); }
+
+  /* RESULT PANEL */
+  .result {
+    background: var(--offwhite); color: var(--ink); padding: 2rem;
+    border-top: 3px solid var(--brass); display: flex; flex-direction: column;
+  }
+  .result .main-figure {
+    font-family: Georgia; font-size: clamp(2.5rem, 5vw, 3.8rem);
+    font-weight: 700; color: var(--ink); line-height: 1;
+    transition: color 0.3s; margin: 0.5rem 0;
+  }
+  .result .main-label {
+    font-size: 0.72rem; letter-spacing: 0.25em; color: var(--brass);
+    font-weight: 700; margin-bottom: 0.4rem;
+  }
+  .result .breakdown {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .result .break-item { border-left: 3px solid var(--brass); padding-left: 1rem; }
+  .result .break-item .label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); font-weight: 700; }
+  .result .break-item .value { font-family: Georgia; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+  .result .sub-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+  .result .note {
+    margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border);
+    font-size: 0.85rem; color: var(--slate); font-style: italic;
+  }
+  .result .reality {
+    background: var(--brass-glow); padding: 1rem 1.25rem;
+    margin-top: 1rem; border-left: 3px solid var(--brass);
+  }
+  .result .reality strong { color: var(--brass-dark); font-weight: 700; }
+
+  /* WHY IT WORKS */
+  .why-works h2 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+  .why-works .sub { font-style: italic; color: var(--slate); font-size: 1.15rem; margin-bottom: 2.5rem; }
+  .reason-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .reason {
+    background: var(--offwhite); border: 1px solid var(--border);
+    padding: 1.5rem 1.75rem; cursor: pointer; transition: all 0.25s;
+    border-left: 3px solid var(--brass);
+  }
+  .reason:hover { background: var(--ink); color: var(--cream); }
+  .reason:hover .reason-num, .reason:hover .reason-h { color: var(--brass); }
+  .reason .reason-head {
+    display: flex; gap: 1.25rem; align-items: center;
+  }
+  .reason-num {
+    font-family: Georgia; font-size: 1.75rem; color: var(--brass); font-weight: 700;
+    min-width: 2.5rem;
+  }
+  .reason-h {
+    font-size: 1.05rem; font-weight: 700; color: var(--ink);
+    font-family: inherit; flex: 1;
+  }
+  .reason-expand {
+    font-size: 1.5rem; color: var(--brass); transition: transform 0.25s;
+  }
+  .reason-body {
+    max-height: 0; overflow: hidden; transition: max-height 0.35s, padding 0.25s;
+    padding: 0 3.75rem 0;
+  }
+  .reason.open .reason-body {
+    max-height: 500px; padding: 1rem 3.75rem 0.5rem;
+  }
+  .reason.open .reason-expand { transform: rotate(45deg); }
+  .reason-body p { color: inherit; font-size: 0.93rem; opacity: 0.88; }
+  .reason-body p + p { margin-top: 0.6rem; }
+
+  /* TIMELINE */
+  .timeline-section { background: var(--cream); }
+  .timeline-section h2 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+  .timeline-section .sub { font-style: italic; color: var(--slate); font-size: 1.15rem; margin-bottom: 2.5rem; }
+  .timeline { position: relative; padding-left: 3rem; }
+  .timeline::before {
+    content: ""; position: absolute; left: 1rem; top: 0; bottom: 0;
+    width: 2px; background: var(--brass);
+  }
+  .milestone {
+    position: relative; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;
+    background: var(--offwhite); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .milestone:hover { background: var(--ink); color: var(--cream); transform: translateX(4px); }
+  .milestone:hover .m-when, .milestone:hover .m-what { color: var(--cream); }
+  .milestone::before {
+    content: ""; position: absolute; left: -2.5rem; top: 1.5rem;
+    width: 1rem; height: 1rem; border-radius: 50%;
+    background: var(--brass); border: 3px solid var(--cream);
+  }
+  .m-when {
+    font-size: 0.72rem; letter-spacing: 0.2em; color: var(--brass);
+    font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .m-what { font-size: 1rem; color: var(--ink); font-weight: 600; }
+
+  /* ASK */
+  .ask { background: var(--ink); color: var(--cream); border-left: 6px solid var(--brass); }
+  .ask h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); color: var(--cream); margin-bottom: 1rem; }
+  .ask .lede { font-style: italic; color: var(--brass); font-size: 1.25rem; margin-bottom: 3rem; max-width: 800px; }
+  .ask-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  @media (max-width: 900px) { .ask-options { grid-template-columns: 1fr; } }
+  .ask-opt {
+    background: var(--shadow-bg); padding: 1.75rem; border: 1px solid #2E3B52;
+    border-top: 3px solid var(--brass); transition: all 0.25s;
+  }
+  .ask-opt:hover { transform: translateY(-4px); }
+  .ask-opt .answer {
+    font-family: Georgia; font-size: 1.8rem; font-weight: 700; color: var(--brass);
+    margin-bottom: 0.6rem;
+  }
+  .ask-opt .head { font-weight: 700; color: var(--cream); margin-bottom: 0.8rem; font-size: 1.05rem; }
+  .ask-opt p { color: #B8C0CC; font-size: 0.93rem; }
+  .signature { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid rgba(201, 169, 97, 0.3); }
+  .signature em { color: var(--brass); font-style: italic; }
+
+  footer {
+    background: #0F1621; color: var(--muted); padding: 1.5rem 0;
+    font-size: 0.8rem; text-align: center;
+  }
+  footer span { color: var(--brass); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="mark">WD<span>SG</span></div>
+    <div class="tagline">Partner Proposal</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="label">Internal · Partner Proposal · April 22, 2026</div>
+    <h1>Let's formalize WDSG.</h1>
+    <p class="lede">To Michael and Ryan. This is the case for why we should do this, how it actually works, and what each of us takes home. Play with the numbers. Adjust for your own reality.</p>
+    <div class="meta">
+      <div class="meta-item"><span class="label">To</span><span class="value">Michael Weisz · Ryan Dotson</span></div>
+      <div class="meta-item"><span class="label">From</span><span class="value">Jonathan Weisz</span></div>
+      <div class="meta-item"><span class="label">The ask</span><span class="value">Yes / no within 2 weeks</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="section why-now reveal">
+  <div class="container">
+    <div class="eyebrow">Why now, specifically</div>
+    <h2>Three unusual conditions are all true today.</h2>
+    <p class="sub">Any one isn't enough. All three together is the reason we're having this conversation.</p>
+    <div class="conditions">
+      <div class="condition" onclick="toggleCondition(this)">
+        <div class="num">01</div>
+        <div class="window">Window closing: 2–3 yrs</div>
+        <h3>Ryan's post-USAF transition window</h3>
+        <p>20 years retired, 6 months civilian at ARCTEC, USAF network still remembers you personally. This window closes as you get absorbed into your next career chapter.</p>
+      </div>
+      <div class="condition" onclick="toggleCondition(this)">
+        <div class="num">02</div>
+        <div class="window">Window: peak right now</div>
+        <h3>Michael's industrial credentials at peak value</h3>
+        <p>$25M+ capital PM, 21 multi-trade direct reports, Bobcat embedded systems, IEEE/EMBS biomedical. 15 years to build, 24 months to go stale. You're in the sweet spot for consulting rates.</p>
+      </div>
+      <div class="condition" onclick="toggleCondition(this)">
+        <div class="num">03</div>
+        <div class="window">Already closed</div>
+        <h3>Anchor contract already in hand</h3>
+        <p>Capital Exterior closed at $9,500/month recurring ($114K ARR). Not a projection — a live transacting relationship. Different risk profile than "launching and hoping."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="section calculator reveal">
+  <div class="container">
+    <div class="eyebrow">Play with the numbers</div>
+    <h2>Your take-home, interactively.</h2>
+    <p class="sub">Adjust the inputs. See what the firm produces at your real capacity.</p>
+
+    <div class="calc-wrap">
+
+      <div class="controls">
+        <h3>Inputs</h3>
+
+        <div class="control">
+          <div class="control-row">
+            <label class="control-label" for="hours">Billable hours / week / partner</label>
+            <span class="control-value"><span id="hours-val">20</span> hrs</span>
+          </div>
+          <input type="range" id="hours" min="5" max="40" step="1" value="20">
+        </div>
+
+        <div class="control">
+          <div class="control-row">
+            <label class="control-label" for="rate">Blended billing rate</label>
+            <span class="control-value">$<span id="rate-val">400</span>/hr</span>
+          </div>
+          <input type="range" id="rate" min="250" max="750" step="25" value="400">
+        </div>
+
+        <div class="control">
+          <div class="control-row">
+            <label class="control-label" for="weeks">Billable weeks / year</label>
+            <span class="control-value"><span id="weeks-val">48</span> wks</span>
+          </div>
+          <input type="range" id="weeks" min="30" max="50" step="1" value="48">
+        </div>
+
+        <div class="control">
+          <div class="control-row">
+            <label class="control-label" for="partners">Partners</label>
+            <span class="control-value"><span id="partners-val">3</span></span>
+          </div>
+          <input type="range" id="partners" min="1" max="5" step="1" value="3">
+        </div>
+
+        <div class="control">
+          <div class="control-row">
+            <label class="control-label" for="opex">Annual firm operating cost</label>
+            <span class="control-value">$<span id="opex-val">9</span>K</span>
+          </div>
+          <input type="range" id="opex" min="5" max="50" step="1" value="9">
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-btn" onclick="preset('conservative', this)">Conservative</button>
+          <button class="preset-btn active" onclick="preset('moderate', this)">Moderate</button>
+          <button class="preset-btn" onclick="preset('aggressive', this)">Aggressive</button>
+          <button class="preset-btn" onclick="preset('parttime', this)">Half-time</button>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="main-label">ANNUAL FIRM REVENUE</div>
+        <div class="main-figure" id="total-rev">$1,152,000</div>
+        <div class="breakdown">
+          <div class="break-item">
+            <div class="label">PER PARTNER GROSS</div>
+            <div class="value" id="per-partner">$383,000</div>
+            <div class="sub-label">Before tax &amp; operating costs</div>
+          </div>
+          <div class="break-item">
+            <div class="label">PER PARTNER NET</div>
+            <div class="value" id="per-partner-net">$255,000</div>
+            <div class="sub-label">After ~35% tax &amp; share of opex</div>
+          </div>
+          <div class="break-item">
+            <div class="label">MONTHLY TAKE-HOME</div>
+            <div class="value" id="monthly">$21,300</div>
+            <div class="sub-label">Net, per partner</div>
+          </div>
+          <div class="break-item">
+            <div class="label">HRS / WEEK COMMITMENT</div>
+            <div class="value" id="hrs-display">20 hrs</div>
+            <div class="sub-label">Per partner</div>
+          </div>
+        </div>
+        <div class="reality">
+          <strong id="anchor-note">Capital Exterior ($114K ARR) alone covers ~10% of firm revenue at this setting.</strong>
+          <span id="anchor-sub"> Two more at that size puts recurring baseline at $342K before any project work.</span>
+        </div>
+        <div class="note" id="reality-check">
+          At 20 hrs/week, each partner keeps a day job and still nets ~$255K/year. Consulting as a second income, not a career bet.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY IT WORKS -->
+<section class="section why-works reveal">
+  <div class="container">
+    <div class="eyebrow">Why this could actually work</div>
+    <h2>Five structural advantages. Click any to expand.</h2>
+    <p class="sub">These aren't marketing claims. Each is falsifiable — if any one is wrong, tell me and I'll revise.</p>
+
+    <div class="reason-list">
+      <div class="reason" onclick="toggleReason(this)">
+        <div class="reason-head">
+          <div class="reason-num">1</div>
+          <div class="reason-h">Credential stacking that can't be manufactured</div>
+          <div class="reason-expand">+</div>
+        </div>
+        <div class="reason-body">
+          <p>Two NDSU engineering degrees (ME + EE). One SOLIDWORKS Certified Expert (1 of 32 in MN). $25M+ in verifiable capital PM at Great River Energy. 20 years 9 months USAF with ACAT III program management. A sitting civilian contracts manager at ARCTEC Alaska. 11 live digital products on public GitHub. An author (Trauma Bond) and recognized content creator.</p>
+          <p>No consulting firm at our scale has this stack. MBB has strategy brand but not engineering depth. Big 4 has breadth but not individually credentialed partners. Federal firms have clearances but not commercial fluency. Engineering firms execute but don't strategize. We are structurally in a category of one at mid-market pricing.</p>
+        </div>
+      </div>
+
+      <div class="reason" onclick="toggleReason(this)">
+        <div class="reason-head">
+          <div class="reason-num">2</div>
+          <div class="reason-h">Orthogonal network topology (3× the warm outreach)</div>
+          <div class="reason-expand">+</div>
+        </div>
+        <div class="reason-body">
+          <p>Jonathan's network: health-tech, digital, creator economy, NDSU ME alumni, Octane/Symmetry industrial, RevMX motorsports, StayTheWay ministry contacts.</p>
+          <p>Michael's network: power generation (GRE ecosystem), heavy equipment (Bobcat + Deere), Midwest industrial, NDSU EE alumni, IEEE/EMBS biomedical.</p>
+          <p>Ryan's network: USAF 645th AESG, USAF Acquisition Instructor Course alumni (hand-picked federal PM rolodex), Alaska DoD ecosystem, defense contractor supply chain.</p>
+          <p>Almost zero overlap between any two. For a 3-partner firm this triples the warm-outreach universe instead of triplicating it. The single biggest structural advantage over a same-school / same-prior-firm cohort.</p>
+        </div>
+      </div>
+
+      <div class="reason" onclick="toggleReason(this)">
+        <div class="reason-head">
+          <div class="reason-num">3</div>
+          <div class="reason-h">Proven execution, not aspirational</div>
+          <div class="reason-expand">+</div>
+        </div>
+        <div class="reason-body">
+          <p>Capital Exterior is a live $114K ARR recurring contract already delivering. Revenue exists before the legal entity does. That's a fundamentally different starting position than "founders need to find first client."</p>
+          <p>Each partner has 15+ years of delivery history at companies of record — Bobcat, Great River Energy, Octane Fitness, Symmetry Solutions, 645th AESG, ARCTEC Alaska. Every one verifiable independently. Ryan trained other program managers — meaning the USAF vouched for his ability to teach acquisition at instructor level.</p>
+          <p>Proof of work is the moat. Clients don't hire on potential; they hire on evidence.</p>
+        </div>
+      </div>
+
+      <div class="reason" onclick="toggleReason(this)">
+        <div class="reason-head">
+          <div class="reason-num">4</div>
+          <div class="reason-h">85%+ gross margin — we bill like boutique, cost like solo</div>
+          <div class="reason-expand">+</div>
+        </div>
+        <div class="reason-body">
+          <p>Big 4 gross margin on advisory work is typically 25–40% because of their pyramid cost structure (analysts, managers, senior managers, partners). WDSG has no office, no junior payroll, no conference sponsorships, no BD team.</p>
+          <p>Our gross margin is 85%+. We can underprice Big 4 by 30–40% and still take home more per partner than a Big 4 senior partner. This is the same math that made boutiques the fastest-growing cohort in consulting for a decade. We ride the trend, we don't invent it.</p>
+        </div>
+      </div>
+
+      <div class="reason" onclick="toggleReason(this)">
+        <div class="reason-head">
+          <div class="reason-num">5</div>
+          <div class="reason-h">Family + shared DNA reduces partner-dynamic risk</div>
+          <div class="reason-expand">+</div>
+        </div>
+        <div class="reason-body">
+          <p>Most consulting partnerships fail because of partner dynamics, not market dynamics. Our risk on this is lower than baseline for three specific reasons:</p>
+          <p>Jonathan and Michael are brothers — two decades of known-quantity working relationship, no surprises on values or work style. Ryan has military-disciplined communication — direct, mission-focused, low friction with engineer-brain partners. Shared upper-Midwest roots create a cultural baseline that reduces interpersonal friction.</p>
+          <p>The operating agreement explicitly states: we do not let business dynamics damage family dynamics. 30-day cooling-off on any partner dispute. Third-party mediator, not a lawyer. Annual retreat to review firm health before money.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="section timeline-section reveal">
+  <div class="container">
+    <div class="eyebrow">What happens if we say yes</div>
+    <h2>First 12 months, week by week.</h2>
+    <p class="sub">Hover to explore. Every step has a budget and a named owner.</p>
+    <div class="timeline">
+      <div class="milestone">
+        <div class="m-when">Week 1</div>
+        <div class="m-what">Attorney drafts operating agreement. Each partner reviews. ~$3K, split three ways.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Week 2</div>
+        <div class="m-what">LLC filed in ND. EIN obtained. Bank account + Stripe account opened under LLC's tax ID.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Week 3</div>
+        <div class="m-what">wdstrategygroup.com live. LinkedIn profiles updated. Partner bios published.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Week 4</div>
+        <div class="m-what">Outreach begins. Each partner sends 10 warm-network messages. Target: 30 touches → 5–8 conversations.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Month 3</div>
+        <div class="m-what">First new client beyond Capital Exterior signed. Case study process begins.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Month 6</div>
+        <div class="m-what">Working capital reserve (~$30K) built from revenue. Second anchor client landed. First case study published.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Month 9</div>
+        <div class="m-what">Ryan's first federal engagement begins closing (typical 6–9 month sales cycle). Three active engagements.</div>
+      </div>
+      <div class="milestone">
+        <div class="m-when">Month 12</div>
+        <div class="m-what">Year 1 review: revenue, capacity, partner satisfaction. Decide Year 2 commitments. S-corp election if not already done.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASK -->
+<section class="section ask reveal">
+  <div class="container">
+    <div class="eyebrow">The Ask</div>
+    <h2>Decide within two weeks.</h2>
+    <p class="lede">Three possible answers. I'm ready for any of them.</p>
+    <div class="ask-options">
+      <div class="ask-opt">
+        <div class="answer">Yes.</div>
+        <div class="head">Let's build this.</div>
+        <p>I send you a calendar invite for the 30-min operating-agreement kickoff. Attorney, LLC, Stripe, outreach — sequenced across the next 90 days exactly as above.</p>
+      </div>
+      <div class="ask-opt">
+        <div class="answer">Yes, but.</div>
+        <div class="head">Rework the structure.</div>
+        <p>Tell me the "but." Equity split, time commitment, naming, control rights, geography — all negotiable. The thesis is the part I'd rather not dilute.</p>
+      </div>
+      <div class="ask-opt">
+        <div class="answer">No.</div>
+        <div class="head">No hard feelings, at all.</div>
+        <p>Family and friendship are more important than any business. I proceed solo under Jonathan Weisz Consulting LLC. The door stays open if you change your mind later.</p>
+      </div>
+    </div>
+    <div class="signature">
+      <p>Ryan's window is the one actively closing. That's why two weeks, not two months. I'd do this alone if I had to — <em>I'd much rather do it with the two of you.</em></p>
+      <p style="margin-top: 1.5rem; font-family: Georgia; font-style: italic; font-size: 1.3rem; color: var(--brass);">— Jonathan</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>Weisz Dotson Strategy Group</span> (proposed). This document is internal. Not for distribution outside the three partners.</p>
+</footer>
+
+<script>
+  // Calculator
+  const hoursEl = document.getElementById("hours");
+  const rateEl = document.getElementById("rate");
+  const weeksEl = document.getElementById("weeks");
+  const partnersEl = document.getElementById("partners");
+  const opexEl = document.getElementById("opex");
+  const hoursVal = document.getElementById("hours-val");
+  const rateVal = document.getElementById("rate-val");
+  const weeksVal = document.getElementById("weeks-val");
+  const partnersVal = document.getElementById("partners-val");
+  const opexVal = document.getElementById("opex-val");
+
+  const totalRev = document.getElementById("total-rev");
+  const perPartner = document.getElementById("per-partner");
+  const perPartnerNet = document.getElementById("per-partner-net");
+  const monthly = document.getElementById("monthly");
+  const hrsDisplay = document.getElementById("hrs-display");
+  const anchorNote = document.getElementById("anchor-note");
+  const anchorSub = document.getElementById("anchor-sub");
+  const realityCheck = document.getElementById("reality-check");
+
+  const fmt = (n) => {
+    if (n >= 1_000_000) return "$" + (n / 1_000_000).toFixed(2).replace(/\.?0+$/, "") + "M";
+    if (n >= 1000) return "$" + (n / 1000).toFixed(0) + "K";
+    return "$" + Math.round(n).toLocaleString();
+  };
+  const fmtFull = (n) => "$" + Math.round(n).toLocaleString();
+
+  function calc() {
+    const hours = +hoursEl.value;
+    const rate = +rateEl.value;
+    const weeks = +weeksEl.value;
+    const partners = +partnersEl.value;
+    const opex = +opexEl.value * 1000;
+
+    hoursVal.textContent = hours;
+    rateVal.textContent = rate;
+    weeksVal.textContent = weeks;
+    partnersVal.textContent = partners;
+    opexVal.textContent = opex / 1000;
+
+    const revenuePerPartner = hours * rate * weeks;
+    const totalRevenue = revenuePerPartner * partners;
+    const opexPerPartner = opex / partners;
+    const grossPerPartner = revenuePerPartner - opexPerPartner;
+    const netPerPartner = grossPerPartner * 0.65; // ~35% tax est.
+    const monthlyNet = netPerPartner / 12;
+
+    totalRev.textContent = fmt(totalRevenue);
+    perPartner.textContent = fmtFull(grossPerPartner);
+    perPartnerNet.textContent = fmtFull(netPerPartner);
+    monthly.textContent = fmtFull(monthlyNet);
+    hrsDisplay.textContent = hours + " hrs";
+
+    // Anchor context
+    const anchorShare = (114000 / totalRevenue * 100).toFixed(0);
+    anchorNote.innerHTML = `Capital Exterior ($114K ARR) alone covers ~${anchorShare}% of firm revenue at this setting.`;
+    if (anchorShare > 30) anchorSub.textContent = " At this revenue level, anchor-client concentration is high. Prioritize second anchor.";
+    else if (anchorShare > 15) anchorSub.textContent = " Healthy anchor share. Two more clients at that size puts recurring baseline at $342K before project work.";
+    else anchorSub.textContent = " Anchor is small share of total. Portfolio is well-diversified.";
+
+    // Reality check
+    let check = "";
+    if (hours <= 10) check = `At ${hours} hrs/week, this is true side income. Day job stays primary.`;
+    else if (hours <= 20) check = `At ${hours} hrs/week, each partner keeps a day job and still nets ${fmtFull(netPerPartner)}/year. Consulting as a second income, not a career bet.`;
+    else if (hours <= 30) check = `At ${hours} hrs/week, the firm is a primary career. ${fmtFull(netPerPartner)} net is near parity with senior W-2 roles.`;
+    else check = `At ${hours} hrs/week, this is full-time. ${fmtFull(netPerPartner)} net exceeds almost all corporate W-2 options at the senior level.`;
+    realityCheck.textContent = check;
+  }
+
+  [hoursEl, rateEl, weeksEl, partnersEl, opexEl].forEach(el => el.addEventListener("input", calc));
+  calc();
+
+  // Presets
+  function preset(name, btn) {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const presets = {
+      conservative: { hours: 15, rate: 375, weeks: 48, partners: 3, opex: 9 },
+      moderate:     { hours: 20, rate: 400, weeks: 48, partners: 3, opex: 9 },
+      aggressive:   { hours: 30, rate: 450, weeks: 48, partners: 3, opex: 12 },
+      parttime:     { hours: 10, rate: 400, weeks: 42, partners: 3, opex: 9 },
+    };
+    const p = presets[name];
+    hoursEl.value = p.hours; rateEl.value = p.rate; weeksEl.value = p.weeks;
+    partnersEl.value = p.partners; opexEl.value = p.opex;
+    calc();
+  }
+
+  // Conditions toggle (just visual)
+  function toggleCondition(el) {
+    el.classList.toggle("active");
+  }
+
+  // Reasons expand
+  function toggleReason(el) {
+    el.classList.toggle("open");
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+</script>
+
+</body>
+</html>
